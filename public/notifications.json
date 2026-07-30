@@ -1,0 +1,12 @@
+[
+    {
+        "id": 1,
+        "value": "Redux Assignment",
+        "isRead": false
+    },
+    {
+        "id": 2,
+        "value": "React Course",
+        "isRead": false
+    }
+]

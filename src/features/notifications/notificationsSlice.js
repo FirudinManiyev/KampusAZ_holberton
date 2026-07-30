@@ -1,9 +1,22 @@
-import { createSlice } from "@reduxjs/toolkit";
+import { createAsyncThunk, createSlice } from "@reduxjs/toolkit";
 
 export const NotificationFilters = {
     DEFAULT: "DEFAULT",
     URGENT: "URGENT",
 };
+
+export const fetchNotifications = createAsyncThunk(
+    "notifications/fetchNotifications",
+    async () => {
+        const response = await fetch("/notifications.json");
+
+        if (!response.ok) {
+            throw new Error("Failed to fetch notifications");
+        }
+
+        return await response.json();
+    }
+);
 
 const initialState = {
     notifications: [],
@@ -33,6 +46,24 @@ const notificationsSlice = createSlice({
         setNotificationFilter: (state, action) => {
             state.filter = action.payload;
         },
+    },
+
+    extraReducers: (builder) => {
+        builder
+            .addCase(fetchNotifications.pending, (state) => {
+                state.loading = true;
+                state.error = null;
+            })
+
+            .addCase(fetchNotifications.fulfilled, (state, action) => {
+                state.loading = false;
+                state.notifications = action.payload;
+            })
+
+            .addCase(fetchNotifications.rejected, (state, action) => {
+                state.loading = false;
+                state.error = action.error.message;
+            });
     },
 });
 

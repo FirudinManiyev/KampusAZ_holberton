@@ -3,6 +3,7 @@ import notificationsReducer, {
     setNotifications,
     markAsRead,
     setNotificationFilter,
+    fetchNotifications,
 } from "./notificationsSlice";
 
 describe("notificationsSlice", () => {
@@ -59,4 +60,52 @@ describe("notificationsSlice", () => {
 
         expect(state.filter).toBe(NotificationFilters.URGENT);
     });
+});
+
+test("pending state", () => {
+    const state = notificationsReducer(
+        undefined,
+        {
+            type: fetchNotifications.pending.type,
+        }
+    );
+
+    expect(state.loading).toBe(true);
+    expect(state.error).toBeNull();
+});
+
+test("fulfilled state", () => {
+    const payload = [
+        {
+            id: 1,
+            value: "React",
+            isRead: false,
+        },
+    ];
+
+    const state = notificationsReducer(
+        undefined,
+        {
+            type: fetchNotifications.fulfilled.type,
+            payload,
+        }
+    );
+
+    expect(state.loading).toBe(false);
+    expect(state.notifications).toEqual(payload);
+});
+
+test("rejected state", () => {
+    const state = notificationsReducer(
+        undefined,
+        {
+            type: fetchNotifications.rejected.type,
+            error: {
+                message: "Network Error",
+            },
+        }
+    );
+
+    expect(state.loading).toBe(false);
+    expect(state.error).toBe("Network Error");
 });
